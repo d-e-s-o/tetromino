@@ -16,8 +16,8 @@ use super::Orientation;
 
 #[derive(Clone, Debug)]
 pub(crate) struct Stone {
-  /// The pieces making up the stone and their locations.
-  pieces: Box<[((), Point<i16>)]>,
+  /// The pieces and their locations making up the stone.
+  pieces: Box<[Point<i16>]>,
   /// The stone's orientation, relative to its initial state.
   orientation: Orientation,
 }
@@ -29,7 +29,7 @@ impl Stone {
     P: Iterator<Item = Point<i16>>,
   {
     Self {
-      pieces: pieces.map(|location| ((), location)).collect(),
+      pieces: pieces.collect(),
       orientation: Orientation::Rotated0,
     }
   }
@@ -52,27 +52,25 @@ impl Stone {
 
 impl Stonelike for Stone {
   type Piece = ();
-  type PieceIter<'slf> =
-    iter::Map<slice::Iter<'slf, ((), Point<i16>)>, fn(&'slf ((), Point<i16>)) -> Point<i16>>;
-  type PieceIterMut<'slf> = iter::Map<
-    slice::IterMut<'slf, ((), Point<i16>)>,
-    fn(&'slf mut ((), Point<i16>)) -> &'slf mut Point<i16>,
-  >;
-  type IntoPiecesIter = vec::IntoIter<((), Point<i16>)>;
+  type PieceIter<'slf> = iter::Copied<slice::Iter<'slf, Point<i16>>>;
+  type PieceIterMut<'slf> = slice::IterMut<'slf, Point<i16>>;
+  type IntoPiecesIter = iter::Map<vec::IntoIter<Point<i16>>, fn(Point<i16>) -> ((), Point<i16>)>;
 
   #[inline]
   fn pieces(&self) -> Self::PieceIter<'_> {
-    self.pieces.iter().map(|(_piece, location)| *location)
+    self.pieces.iter().copied()
   }
 
   #[inline]
   fn pieces_mut(&mut self) -> Self::PieceIterMut<'_> {
-    self.pieces.iter_mut().map(|(_piece, location)| location)
+    self.pieces.iter_mut()
   }
 
   #[inline]
   fn into_pieces(self) -> Self::IntoPiecesIter {
-    Vec::from(self.pieces).into_iter()
+    Vec::from(self.pieces)
+      .into_iter()
+      .map(|location| ((), location))
   }
 
   fn rotate(&mut self, left: bool) {
@@ -100,6 +98,12 @@ mod tests {
   use super::super::util::assert_stones_eq;
   use super::super::util::stone;
 
+
+  /// Assert the size of our `Stone` type.
+  #[test]
+  fn stone_size() {
+    assert_eq!(size_of::<Stone>(), 24);
+  }
 
   /// Check that stone rotation works as expected.
   #[test]
