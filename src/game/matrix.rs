@@ -28,8 +28,9 @@ impl<T> Matrix<T> {
     assert!(width > 0);
     assert!(height > 0);
 
+    let size = (width as usize) * (height as usize);
     let mut matrix = Vec::new();
-    let () = matrix.resize_with((width * height) as usize, T::default);
+    let () = matrix.resize_with(size, T::default);
 
     Self {
       width,
@@ -105,7 +106,15 @@ impl<T> Matrix<T> {
   }
 
   fn calculate_index(&self, (x, y): (i16, i16)) -> usize {
-    (x + y * self.width) as _
+    // NB: `x` & `y` may legitimately be equal to the respective
+    //     dimension; `remove_line` uses this as a "one past the end"
+    //     sentinel.
+    debug_assert!(
+      (0..=self.width).contains(&x) && (0..=self.height).contains(&y),
+      "({x}, {y})"
+    );
+
+    (y as usize) * (self.width as usize) + (x as usize)
   }
 }
 
