@@ -10,3 +10,6 @@ path = "make.rs"
 
 [dependencies]
 tiny_http = { version = "0.12", default-features = false }
+
+[lints]
+workspace = true
