@@ -146,6 +146,12 @@ impl ObjectRenderState {
     self.program.bind()
   }
 
+  /// Validate that the program is usable for rendering.
+  #[cfg(debug_assertions)]
+  pub fn validate(&self) -> Result<()> {
+    self.program.validate()
+  }
+
   #[inline]
   pub fn set_modelview(&mut self, modelview: &Mat4f) {
     self

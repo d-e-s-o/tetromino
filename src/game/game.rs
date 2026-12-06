@@ -230,6 +230,11 @@ impl Game {
     let camera = Camera::new(phys_w, phys_h, inner.width(), inner.height());
     let renderer = Renderer::new(object).context("failed to create GL renderer")?;
 
+    #[cfg(debug_assertions)]
+    let () = object
+      .validate()
+      .context("failed to validate object state")?;
+
     let slf = Self {
       gl_state,
       camera,
